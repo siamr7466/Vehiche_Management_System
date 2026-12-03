@@ -15,7 +15,7 @@ class MockVehicleData {
         year: 2023,
         ownerName: 'John Doe',
         ownerContact: '+1 555-0199',
-        status: 'Active',
+        status: 'ACTIVE',
       ),
       Vehicle(
         id: 2,
@@ -27,7 +27,7 @@ class MockVehicleData {
         year: 2022,
         ownerName: 'Sarah Jenkins',
         ownerContact: '+1 555-0245',
-        status: 'Active',
+        status: 'ACTIVE',
       ),
       Vehicle(
         id: 3,
@@ -39,7 +39,7 @@ class MockVehicleData {
         year: 2021,
         ownerName: 'Robert Smith',
         ownerContact: '+1 555-0876',
-        status: 'Under Maintenance',
+        status: 'MAINTENANCE',
       ),
       Vehicle(
         id: 4,
@@ -51,7 +51,7 @@ class MockVehicleData {
         year: 2024,
         ownerName: 'Alex Johnson',
         ownerContact: '+1 555-0312',
-        status: 'Active',
+        status: 'ACTIVE',
       ),
       Vehicle(
         id: 5,
@@ -63,7 +63,7 @@ class MockVehicleData {
         year: 2020,
         ownerName: 'Emily Brown',
         ownerContact: '+1 555-0744',
-        status: 'Inactive',
+        status: 'INACTIVE',
       ),
       Vehicle(
         id: 6,
@@ -75,9 +75,8 @@ class MockVehicleData {
         year: 2023,
         ownerName: 'Michael Green',
         ownerContact: '+1 555-0633',
-        status: 'Active',
+        status: 'ACTIVE',
       ),
     ];
   }
 }
-

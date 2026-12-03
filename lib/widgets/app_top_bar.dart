@@ -32,15 +32,17 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: isCompact ? 16 : 28,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: isCompact ? 16 : 28),
       child: Row(
         children: [
           // Mobile Hamburger Menu Button
           if (showMenuButton) ...[
             IconButton(
-              icon: const Icon(Icons.menu_rounded, color: Color(0xFF1E293B), size: 22),
+              icon: const Icon(
+                Icons.menu_rounded,
+                color: Color(0xFF1E293B),
+                size: 22,
+              ),
               onPressed: onMenuPressed,
               tooltip: 'Open Navigation',
             ),
@@ -69,12 +71,19 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF94A3B8)),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: Color(0xFF94A3B8),
+                    ),
                   ),
                 ],
                 Flexible(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(6),
@@ -127,9 +136,13 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text('All fleet systems operational. No unread alerts.'),
+                    content: const Text(
+                      'All fleet systems operational. No unread alerts.',
+                    ),
                     behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     duration: const Duration(seconds: 2),
                   ),
                 );
@@ -188,13 +201,19 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                     height: 24,
                     decoration: BoxDecoration(
                       gradient: AuthService.isLoggedIn
-                          ? const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF1E40AF)])
-                          : const LinearGradient(colors: [Color(0xFF94A3B8), Color(0xFF64748B)]),
+                          ? const LinearGradient(
+                              colors: [Color(0xFF3B82F6), Color(0xFF1E40AF)],
+                            )
+                          : const LinearGradient(
+                              colors: [Color(0xFF94A3B8), Color(0xFF64748B)],
+                            ),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: Icon(
-                        AuthService.isLoggedIn ? Icons.person : Icons.lock_outline_rounded,
+                        AuthService.isLoggedIn
+                            ? Icons.person
+                            : Icons.lock_outline_rounded,
                         color: Colors.white,
                         size: 13,
                       ),
@@ -202,11 +221,15 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    AuthService.isLoggedIn ? (AuthService.currentUser ?? 'Admin') : 'Sign In',
+                    AuthService.isLoggedIn
+                        ? (AuthService.currentUser ?? 'Admin')
+                        : 'Sign In',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: AuthService.isLoggedIn ? const Color(0xFF0F172A) : const Color(0xFF2563EB),
+                      color: AuthService.isLoggedIn
+                          ? const Color(0xFF0F172A)
+                          : const Color(0xFF2563EB),
                     ),
                   ),
                 ],

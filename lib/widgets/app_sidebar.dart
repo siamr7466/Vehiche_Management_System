@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import '../constants/app_routes.dart';
 import '../services/auth_service.dart';
 
-enum NavPage { dashboard, vehicles }
+enum NavPage { dashboard, vehicles, drivers, documents, maintenance }
 
 /// Modern, sleek Left Sidebar Navigation for VehiclePro
-/// Styled with a dark slate palette (#0F172A / #1E293B) matching modern automotive SaaS portals.
 class AppSidebar extends StatelessWidget {
   final NavPage selectedPage;
   final ValueChanged<NavPage> onPageSelected;
   final VoidCallback onRegisterVehiclePressed;
   final bool isDrawer;
   final int? vehicleCount;
+  final int? documentAlertCount;
 
   const AppSidebar({
     super.key,
@@ -20,14 +20,14 @@ class AppSidebar extends StatelessWidget {
     required this.onRegisterVehiclePressed,
     this.isDrawer = false,
     this.vehicleCount,
+    this.documentAlertCount,
   });
 
-  static const Color sidebarBg = Color(0xFF0F172A);      // Slate 900
-  static const Color sidebarCardBg = Color(0xFF1E293B);  // Slate 800
-  static const Color accentBlue = Color(0xFF2563EB);     // Blue 600
-  static const Color activeNavBg = Color(0xFF1E293B);    // Slate 800 active
-  static const Color textMuted = Color(0xFF94A3B8);      // Slate 400
-  static const Color borderDark = Color(0xFF334155);     // Slate 700
+  static const Color sidebarBg = Color(0xFF0F172A);
+  static const Color sidebarCardBg = Color(0xFF1E293B);
+  static const Color accentBlue = Color(0xFF2563EB);
+  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color borderDark = Color(0xFF334155);
 
   @override
   Widget build(BuildContext context) {
@@ -37,13 +37,15 @@ class AppSidebar extends StatelessWidget {
         color: sidebarBg,
         border: isDrawer
             ? null
-            : const Border(right: BorderSide(color: Color(0xFF1E293B), width: 1)),
+            : const Border(
+                right: BorderSide(color: Color(0xFF1E293B), width: 1),
+              ),
       ),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Sleek Brand Header
+            // 1. Brand Header
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
               child: Row(
@@ -60,7 +62,9 @@ class AppSidebar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2563EB).withValues(alpha: 0.35),
+                          color: const Color(
+                            0xFF2563EB,
+                          ).withValues(alpha: 0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -125,7 +129,7 @@ class AppSidebar extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // 2. Primary Action Button: "+ Register Vehicle"
+            // 2. Primary Action
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ElevatedButton.icon(
@@ -156,11 +160,10 @@ class AppSidebar extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // 3. Section Label: NAVIGATION
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
               child: Text(
-                'MAIN NAVIGATION',
+                'FLEET MANAGEMENT',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -171,7 +174,7 @@ class AppSidebar extends StatelessWidget {
             ),
             const SizedBox(height: 6),
 
-            // 4. Navigation Links
+            // 3. Navigation Links
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(
@@ -200,17 +203,61 @@ class AppSidebar extends StatelessWidget {
                       if (isDrawer) Navigator.of(context).pop();
                     },
                   ),
+                  const SizedBox(height: 4),
+                  _buildNavItem(
+                    context: context,
+                    icon: Icons.badge_outlined,
+                    activeIcon: Icons.badge_rounded,
+                    label: 'Drivers',
+                    isSelected: selectedPage == NavPage.drivers,
+                    onTap: () {
+                      onPageSelected(NavPage.drivers);
+                      if (isDrawer) Navigator.of(context).pop();
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  _buildNavItem(
+                    context: context,
+                    icon: Icons.folder_copy_outlined,
+                    activeIcon: Icons.folder_copy_rounded,
+                    label: 'Documents & Expiry',
+                    badgeText:
+                        (documentAlertCount != null && documentAlertCount! > 0)
+                        ? '$documentAlertCount'
+                        : null,
+                    badgeColor: const Color(0xFFDC2626),
+                    isSelected: selectedPage == NavPage.documents,
+                    onTap: () {
+                      onPageSelected(NavPage.documents);
+                      if (isDrawer) Navigator.of(context).pop();
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  _buildNavItem(
+                    context: context,
+                    icon: Icons.build_circle_outlined,
+                    activeIcon: Icons.build_circle_rounded,
+                    label: 'Maintenance',
+                    isSelected: selectedPage == NavPage.maintenance,
+                    onTap: () {
+                      onPageSelected(NavPage.maintenance);
+                      if (isDrawer) Navigator.of(context).pop();
+                    },
+                  ),
                 ],
               ),
             ),
 
             const Spacer(),
 
-            // Modern User Profile Card & Sign Out
+            // 4. User Profile Card & Sign Out
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: sidebarCardBg,
                   borderRadius: BorderRadius.circular(12),
@@ -246,7 +293,9 @@ class AppSidebar extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            AuthService.isLoggedIn ? (AuthService.currentUser ?? 'Admin') : 'Not Signed In',
+                            AuthService.isLoggedIn
+                                ? (AuthService.currentUser ?? 'Admin')
+                                : 'Not Signed In',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -255,7 +304,9 @@ class AppSidebar extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            AuthService.isLoggedIn ? 'Administrator' : 'Sign In Required',
+                            AuthService.isLoggedIn
+                                ? 'Administrator'
+                                : 'Sign In Required',
                             style: const TextStyle(
                               fontSize: 11,
                               color: textMuted,
@@ -267,9 +318,13 @@ class AppSidebar extends StatelessWidget {
                     ),
                     IconButton(
                       icon: Icon(
-                        AuthService.isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
+                        AuthService.isLoggedIn
+                            ? Icons.logout_rounded
+                            : Icons.login_rounded,
                         size: 19,
-                        color: AuthService.isLoggedIn ? const Color(0xFFEF4444) : const Color(0xFF60A5FA),
+                        color: AuthService.isLoggedIn
+                            ? const Color(0xFFEF4444)
+                            : const Color(0xFF60A5FA),
                       ),
                       tooltip: AuthService.isLoggedIn ? 'Sign Out' : 'Sign In',
                       visualDensity: VisualDensity.compact,
@@ -277,7 +332,9 @@ class AppSidebar extends StatelessWidget {
                         if (AuthService.isLoggedIn) {
                           AuthService().logout();
                         }
-                        Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+                        Navigator.of(
+                          context,
+                        ).pushReplacementNamed(AppRoutes.login);
                       },
                     ),
                   ],
@@ -298,6 +355,7 @@ class AppSidebar extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
     String? badgeText,
+    Color? badgeColor,
   }) {
     return Material(
       color: Colors.transparent,
@@ -336,11 +394,16 @@ class AppSidebar extends StatelessWidget {
               ),
               if (badgeText != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF2563EB)
-                        : const Color(0xFF334155),
+                    color:
+                        badgeColor ??
+                        (isSelected
+                            ? const Color(0xFF2563EB)
+                            : const Color(0xFF334155)),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(

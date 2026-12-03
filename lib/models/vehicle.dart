@@ -1,3 +1,5 @@
+import '../constants/app_constants.dart';
+
 class Vehicle {
   final int? id;
   final String vehicleNumber;
@@ -10,6 +12,23 @@ class Vehicle {
   final String ownerContact;
   final String status;
 
+  // Driver assignment summary
+  final int? driverId;
+  final String? driverName;
+  final String? driverLicenseNumber;
+  final String? driverPhone;
+
+  // Document expiry summary
+  final int documentCount;
+  final int expiredDocumentsCount;
+  final int expiringSoonDocumentsCount;
+  final String documentAlertStatus; // EXPIRED, EXPIRING_SOON, VALID, NONE
+
+  // Maintenance summary
+  final int maintenanceCount;
+  final double totalMaintenanceCost;
+  final String? lastMaintenanceDate;
+
   Vehicle({
     this.id,
     required this.vehicleNumber,
@@ -20,49 +39,73 @@ class Vehicle {
     int? year,
     String? ownerName,
     String? ownerContact,
-    this.status = 'Active',
-  })  : year = year ?? DateTime.now().year,
-        ownerName = ownerName ?? company,
-        ownerContact = ownerContact ?? '';
+    String status = 'ACTIVE',
+    this.driverId,
+    this.driverName,
+    this.driverLicenseNumber,
+    this.driverPhone,
+    this.documentCount = 0,
+    this.expiredDocumentsCount = 0,
+    this.expiringSoonDocumentsCount = 0,
+    this.documentAlertStatus = 'NONE',
+    this.maintenanceCount = 0,
+    this.totalMaintenanceCost = 0.0,
+    this.lastMaintenanceDate,
+  }) : year = year ?? DateTime.now().year,
+       ownerName = ownerName ?? company,
+       ownerContact = ownerContact ?? '',
+       status = AppConstants.normalizeVehicleStatus(status);
 
-  // Convert JSON from Spring Boot backend into Vehicle object
-  // Uses safe parsing to prevent numeric TypeError in Flutter Web
   factory Vehicle.fromJson(Map<String, dynamic> json) {
-    int? parsedId;
-    if (json['id'] != null) {
-      if (json['id'] is int) {
-        parsedId = json['id'] as int;
-      } else {
-        parsedId = int.tryParse(json['id'].toString());
-      }
+    int? parseIntNullable(dynamic v) =>
+        v == null ? null : (v is int ? v : int.tryParse(v.toString()));
+
+    int parseIntDefault(dynamic v, int fallback) =>
+        parseIntNullable(v) ?? fallback;
+
+    double parseDoubleDefault(dynamic v, double fallback) {
+      if (v == null) return fallback;
+      if (v is num) return v.toDouble();
+      return double.tryParse(v.toString()) ?? fallback;
     }
 
-    int parsedYear = DateTime.now().year;
-    if (json['year'] != null) {
-      if (json['year'] is int) {
-        parsedYear = json['year'] as int;
-      } else {
-        parsedYear = int.tryParse(json['year'].toString()) ?? DateTime.now().year;
-      }
-    }
-
-    final companyStr = json['company']?.toString() ?? json['ownerName']?.toString() ?? 'Stark Logistics';
+    final companyStr =
+        json['company']?.toString() ??
+        json['ownerName']?.toString() ??
+        'Stark Logistics';
 
     return Vehicle(
-      id: parsedId,
+      id: parseIntNullable(json['id']),
       vehicleNumber: json['vehicleNumber']?.toString() ?? '',
       company: companyStr,
-      vehicleType: json['vehicleType']?.toString() ?? json['type']?.toString() ?? 'Car',
+      vehicleType:
+          json['vehicleType']?.toString() ?? json['type']?.toString() ?? 'Car',
       brand: json['brand']?.toString() ?? '',
       model: json['model']?.toString() ?? '',
-      year: parsedYear,
+      year: parseIntDefault(json['year'], DateTime.now().year),
       ownerName: json['ownerName']?.toString() ?? companyStr,
       ownerContact: json['ownerContact']?.toString() ?? '',
-      status: json['status']?.toString() ?? 'Active',
+      status: AppConstants.normalizeVehicleStatus(json['status']?.toString()),
+      driverId: parseIntNullable(json['driverId']),
+      driverName: json['driverName']?.toString(),
+      driverLicenseNumber: json['driverLicenseNumber']?.toString(),
+      driverPhone: json['driverPhone']?.toString(),
+      documentCount: parseIntDefault(json['documentCount'], 0),
+      expiredDocumentsCount: parseIntDefault(json['expiredDocumentsCount'], 0),
+      expiringSoonDocumentsCount: parseIntDefault(
+        json['expiringSoonDocumentsCount'],
+        0,
+      ),
+      documentAlertStatus: json['documentAlertStatus']?.toString() ?? 'NONE',
+      maintenanceCount: parseIntDefault(json['maintenanceCount'], 0),
+      totalMaintenanceCost: parseDoubleDefault(
+        json['totalMaintenanceCost'],
+        0.0,
+      ),
+      lastMaintenanceDate: json['lastMaintenanceDate']?.toString(),
     );
   }
 
-  // Convert Vehicle object to JSON for HTTP POST / PUT requests
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = {
       'vehicleNumber': vehicleNumber.trim().toUpperCase(),
@@ -73,15 +116,17 @@ class Vehicle {
       'year': year,
       'ownerName': ownerName.trim(),
       'ownerContact': ownerContact.trim(),
-      'status': status,
+      'status': AppConstants.normalizeVehicleStatus(status),
     };
     if (id != null) {
       data['id'] = id;
     }
+    if (driverId != null) {
+      data['driverId'] = driverId;
+    }
     return data;
   }
 
-  // Create a copy of Vehicle with updated fields
   Vehicle copyWith({
     int? id,
     String? vehicleNumber,
@@ -93,6 +138,8 @@ class Vehicle {
     String? ownerName,
     String? ownerContact,
     String? status,
+    int? driverId,
+    String? driverName,
   }) {
     return Vehicle(
       id: id ?? this.id,
@@ -105,6 +152,17 @@ class Vehicle {
       ownerName: ownerName ?? this.ownerName,
       ownerContact: ownerContact ?? this.ownerContact,
       status: status ?? this.status,
+      driverId: driverId ?? this.driverId,
+      driverName: driverName ?? this.driverName,
+      driverLicenseNumber: driverLicenseNumber,
+      driverPhone: driverPhone,
+      documentCount: documentCount,
+      expiredDocumentsCount: expiredDocumentsCount,
+      expiringSoonDocumentsCount: expiringSoonDocumentsCount,
+      documentAlertStatus: documentAlertStatus,
+      maintenanceCount: maintenanceCount,
+      totalMaintenanceCost: totalMaintenanceCost,
+      lastMaintenanceDate: lastMaintenanceDate,
     );
   }
 }

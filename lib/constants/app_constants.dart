@@ -1,24 +1,23 @@
 class AppConstants {
-  // Production API base URL is injected at build time via:
-  //   flutter build web --dart-define=API_BASE_URL=https://your-render-url.onrender.com
-  //
-  // For local development, falls back to localhost:8080 automatically.
-  // Never put production credentials or secrets in this file.
-  // Defaults to localhost:8080 for local development.
-  // In Netlify CI/CD, the production URL is injected via --dart-define=API_BASE_URL=...
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://localhost:8080',
   );
 
   static const String vehiclesEndpoint = '$apiBaseUrl/api/vehicles';
+  static const String vehiclesSearchEndpoint =
+      '$apiBaseUrl/api/vehicles/search';
+  static const String driversEndpoint = '$apiBaseUrl/api/drivers';
+  static const String documentsEndpoint = '$apiBaseUrl/api/documents';
+  static const String maintenanceEndpoint = '$apiBaseUrl/api/maintenance';
+  static const String dashboardSummaryEndpoint =
+      '$apiBaseUrl/api/dashboard/summary';
   static const String authLoginEndpoint = '$apiBaseUrl/api/auth/login';
   static const String authLogoutEndpoint = '$apiBaseUrl/api/auth/logout';
 
   // Backward compatibility alias
   static const String baseUrl = vehiclesEndpoint;
 
-  // Supported vehicle types
   static const List<String> vehicleTypes = [
     'Car',
     'SUV',
@@ -28,10 +27,84 @@ class AppConstants {
     'Bus',
   ];
 
-  // Vehicle statuses
+  // Canonical Assignment 2 vehicle statuses
   static const List<String> vehicleStatuses = [
-    'Active',
-    'Under Maintenance',
-    'Inactive',
+    'ACTIVE',
+    'MAINTENANCE',
+    'INACTIVE',
   ];
+
+  static const List<String> driverStatuses = ['ACTIVE', 'ON_LEAVE', 'INACTIVE'];
+
+  static const List<String> documentTypes = [
+    'REGISTRATION',
+    'TAX_TOKEN',
+    'INSURANCE',
+    'FITNESS_CERTIFICATE',
+    'ROUTE_PERMIT',
+    'OTHER',
+  ];
+
+  static const List<String> maintenanceTypes = [
+    'Routine Service',
+    'Oil Change',
+    'Tire Replacement',
+    'Brake Service',
+    'Engine Repair',
+    'Electrical',
+    'Bodywork',
+    'Inspection',
+    'Other',
+  ];
+
+  static String normalizeVehicleStatus(String? status) {
+    final clean = (status ?? 'ACTIVE').trim().toUpperCase().replaceAll(
+      ' ',
+      '_',
+    );
+    if (clean == 'UNDER_MAINTENANCE' || clean == 'MAINTENANCE') {
+      return 'MAINTENANCE';
+    }
+    if (clean == 'INACTIVE') return 'INACTIVE';
+    return 'ACTIVE';
+  }
+
+  static String vehicleStatusLabel(String status) {
+    switch (normalizeVehicleStatus(status)) {
+      case 'MAINTENANCE':
+        return 'Maintenance';
+      case 'INACTIVE':
+        return 'Inactive';
+      default:
+        return 'Active';
+    }
+  }
+
+  static String driverStatusLabel(String status) {
+    switch (status.trim().toUpperCase()) {
+      case 'ON_LEAVE':
+        return 'On Leave';
+      case 'INACTIVE':
+        return 'Inactive';
+      default:
+        return 'Active';
+    }
+  }
+
+  static String documentTypeLabel(String type) {
+    switch (type.trim().toUpperCase()) {
+      case 'REGISTRATION':
+        return 'Registration';
+      case 'TAX_TOKEN':
+        return 'Tax Token';
+      case 'INSURANCE':
+        return 'Insurance';
+      case 'FITNESS_CERTIFICATE':
+        return 'Fitness Certificate';
+      case 'ROUTE_PERMIT':
+        return 'Route Permit';
+      default:
+        return 'Other';
+    }
+  }
 }

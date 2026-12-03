@@ -1,37 +1,54 @@
 import 'package:flutter/material.dart';
+import '../constants/app_constants.dart';
 
-/// Modernized Status Badge Component
-/// Clean rounded pill with glowing dot indicator.
+/// Modernized Status Badge Component supporting Vehicle statuses (ACTIVE, MAINTENANCE, INACTIVE),
+/// Driver statuses, and Document Expiry states (EXPIRED, EXPIRING_SOON, VALID).
 class StatusBadge extends StatelessWidget {
   final String status;
 
   const StatusBadge({super.key, required this.status});
 
-  (Color text, Color bg, Color border, Color dot) _getColors() {
-    switch (status.toLowerCase()) {
-      case 'active':
+  (String label, Color text, Color bg, Color border, Color dot)
+  _resolveStyle() {
+    final clean = status.trim().toUpperCase().replaceAll(' ', '_');
+    switch (clean) {
+      case 'ACTIVE':
+      case 'VALID':
         return (
-          const Color(0xFF047857), // Emerald 700
-          const Color(0xFFECFDF5), // Emerald 50
-          const Color(0xFFA7F3D0), // Emerald 200
-          const Color(0xFF10B981), // Emerald 500
+          clean == 'VALID' ? 'Valid' : 'Active',
+          const Color(0xFF047857),
+          const Color(0xFFECFDF5),
+          const Color(0xFFA7F3D0),
+          const Color(0xFF10B981),
         );
-      case 'under maintenance':
+      case 'MAINTENANCE':
+      case 'UNDER_MAINTENANCE':
+      case 'EXPIRING_SOON':
+      case 'ON_LEAVE':
+        final label = switch (clean) {
+          'EXPIRING_SOON' => 'Expiring Soon',
+          'ON_LEAVE' => 'On Leave',
+          _ => 'Maintenance',
+        };
         return (
-          const Color(0xFFB45309), // Amber 700
-          const Color(0xFFFFFBEB), // Amber 50
-          const Color(0xFFFDE68A), // Amber 200
-          const Color(0xFFF59E0B), // Amber 500
+          label,
+          const Color(0xFFB45309),
+          const Color(0xFFFFFBEB),
+          const Color(0xFFFDE68A),
+          const Color(0xFFF59E0B),
         );
-      case 'inactive':
+      case 'INACTIVE':
+      case 'EXPIRED':
         return (
-          const Color(0xFFB91C1C), // Red 700
-          const Color(0xFFFEF2F2), // Red 50
-          const Color(0xFFFECACA), // Red 200
-          const Color(0xFFEF4444), // Red 500
+          clean == 'EXPIRED' ? 'Expired' : 'Inactive',
+          const Color(0xFFB91C1C),
+          const Color(0xFFFEF2F2),
+          const Color(0xFFFECACA),
+          const Color(0xFFEF4444),
         );
       default:
         return (
+          AppConstants.vehicleStatusLabel(status),
           const Color(0xFF475569),
           const Color(0xFFF8FAFC),
           const Color(0xFFE2E8F0),
@@ -42,7 +59,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (textColor, bgColor, borderColor, dotColor) = _getColors();
+    final (label, textColor, bgColor, borderColor, dotColor) = _resolveStyle();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -62,7 +79,7 @@ class StatusBadge extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: dotColor.withValues(alpha: 0.5),
+                  color: dotColor.withValues(alpha: 0.45),
                   blurRadius: 4,
                   spreadRadius: 1,
                 ),
@@ -71,7 +88,7 @@ class StatusBadge extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            status,
+            label,
             style: TextStyle(
               color: textColor,
               fontWeight: FontWeight.bold,
